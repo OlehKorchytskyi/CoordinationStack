@@ -1,7 +1,10 @@
 import SwiftUI
 
 
-/// Used by popups to override popup.dismiss(). For example, popup can have specific closing animation, which it needs to play before dismissal.
+/// Lets a popup run its own closing step, such as an animation, before it is removed.
+///
+/// ``PopupContentPresenter`` uses it to play its dismissal animation. You don't need it
+/// unless you build your own popup presenter.
 public struct PopupDismissalOverride: Equatable, Sendable {
     
     /// Not overwritten popup dismissal does nothing and just calls dismissal closure to dismiss popup
@@ -28,10 +31,9 @@ public struct PopupDismissalOverride: Equatable, Sendable {
 
 public extension PopupDismissalOverride {
     
-    /// Call this from the root of Coordination stack and pass the closure which performs standard popup dismiss.
-    /// Closure will be executed when popup finished closing.
-    /// 
-    /// - Parameter dismissAction: closure which dismisses popup;
+    /// Runs the popup's closing step, then calls `dismissAction` to remove the popup.
+    ///
+    /// - Parameter dismissAction: Removes the popup. Called once the closing step has finished.
     @MainActor func perform(dismissAction: @MainActor @escaping () -> Void) {
         dismissal(dismissAction)
     }

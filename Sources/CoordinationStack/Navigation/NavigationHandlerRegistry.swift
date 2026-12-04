@@ -71,6 +71,36 @@ struct _NavigationControllerModifier<Destination: GlobalDestination>: ViewModifi
 }
 
 public extension View {
+    /// Registers how to build the views for every case of a ``GlobalDestination`` type.
+    ///
+    /// Views ask for a destination with ``Navigation/global(destination:style:)``. The closure
+    /// builds the matching view and hands it to the ``NavigationPresenter``, which shows it
+    /// in the style the caller asked for.
+    ///
+    /// ```swift
+    /// CoordinationStack {
+    ///     HomeView()
+    /// }
+    /// .navigateGlobalDestination(for: AppDestination.self) { destination, present in
+    ///     switch destination {
+    ///     case .profile(let id): present { ProfileView(userID: id) }
+    ///     case .settings:        present { SettingsView() }
+    ///     }
+    /// }
+    /// ```
+    ///
+    /// Where to attach it:
+    /// - **Above** a ``CoordinationStack``: the handler reaches that stack and every stack
+    ///   nested in its sheets, full-screen sheets and popups. Use this for app-wide destinations.
+    /// - **Inside** a ``CoordinationStack``: the handler is reported up to that stack, so it also
+    ///   handles requests from screens pushed later.
+    ///
+    /// A handler attached above the stack wins over one attached inside it.
+    /// Requests for a destination type with no handler trigger an assertion in debug builds.
+    ///
+    /// - Parameters:
+    ///   - destinationType: The destination type to handle.
+    ///   - navigate: Builds the view for a destination and passes it to the presenter.
     func navigateGlobalDestination<Destination: GlobalDestination>(
         for destinationType: Destination.Type,
         _ navigate: @escaping @MainActor (Destination, NavigationPresenter) -> Void

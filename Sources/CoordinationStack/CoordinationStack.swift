@@ -1,39 +1,36 @@
 import SwiftUI
 
 /**
- A container view that manages coordinated navigation and presentation (push, pop, sheets, full-screen covers, and popups) for its child content.
- 
- Use **CoordinationStack** as a replacement for **NavigationStack**.
+ A container view that manages navigation and presentation for its content:
+ push, pop, sheets, full-screen sheets and popups.
 
- Example:
+ Use `CoordinationStack` in place of `NavigationStack`. Views inside it read
+ navigation actions from the environment and call them directly, so no path,
+ `@State` flag or `.sheet(isPresented:)` modifier is needed in the view that presents.
+
  ```swift
  CoordinationStack {
      ContentView()
  }
  ```
- 
- Child View Usage:
+
  ```swift
  struct ContentView: View {
      @Environment(\.push) private var push
+     @Environment(\.pop) private var pop
      @Environment(\.sheet) private var sheet
+     @Environment(\.fullScreenSheet) private var fullScreenSheet
      @Environment(\.popup) private var popup
- 
-     @Environment(\.fullScreenSheet) private var fullScreenSheet // presents full-screen sheet
-     @Environment(\.pop) private var pop // pops the current view in the navigation stack (goes back)
-     @Environment(\.dismissRoot) // dismisses view at the navigation stack level
+     @Environment(\.dismissRoot) private var dismissRoot
+     @Environment(\.navigate) private var navigate
 
      var body: some View {
          VStack {
              Button("Push Detail") {
-                 push {
-                    DetailView()
-                 }
+                 push { DetailView() }
              }
-             Button("Show Modal") {
-                 sheet {
-                     ModalView()
-                 }
+             Button("Show Sheet") {
+                 sheet { ModalView() }
              }
              Button("Show Popup") {
                  popup { container in
@@ -44,13 +41,49 @@ import SwiftUI
      }
  }
  ```
+
+ ### Available environment values
+
+ | Key | Type | What it does |
+ |---|---|---|
+ | `\.push` | ``PushProxy`` | Pushes a view onto the stack. |
+ | `\.pop` | ``PopProxy`` | Goes back one screen, or to the root. |
+ | `\.sheet` | ``SheetProxy`` | Presents or dismisses a sheet. |
+ | `\.fullScreenSheet` | ``SheetProxy`` | Presents or dismisses a full-screen sheet. |
+ | `\.popup` | ``PopupProxy`` | Shows or dismisses a popup over the whole stack. |
+ | `\.dismissRoot` | ``DismissRootProxy`` | Dismisses the sheet that hosts this stack. |
+ | `\.navigate` | ``NavigationProxy`` | Global destinations, component events and all of the above. |
+
+ ### Nesting
+
+ A `CoordinationStack` placed inside another one (without a sheet in between)
+ does nothing on its own: its content joins the outer stack.
+
+ Sheets, full-screen sheets and popups start with an empty coordination context.
+ To push screens inside a sheet, wrap the sheet's content in its own `CoordinationStack`.
+ ``DismissRootProxy`` from inside it closes the whole sheet.
+
+ ```swift
+ sheet {
+     CoordinationStack {
+         StepOne()
+     }
+ }
+ ```
+
+ ### Presentation rules
+
+ - One sheet and one full-screen sheet per stack at a time. Presenting a new one replaces the current one.
+ - One popup per stack at a time. Presenting a new popup dismisses the current one first,
+   including its closing animation if it uses ``PopupContentPresenter``.
+ - Calling an action outside a `CoordinationStack` does nothing and triggers an assertion in debug builds.
  */
 public struct CoordinationStack<Root: View>: View {
-    
+
     private let root: Root
 
-    /// Creates a `CoordinationStack` that wraps the provided root view for coordinated presentation.
-    /// - Parameter root: A closure returning the root view.
+    /// Creates a stack with the given root view.
+    /// - Parameter root: A view builder that creates the root view of the stack.
     public init(@ViewBuilder _ root: () -> Root) {
         self.root = root()
     }
