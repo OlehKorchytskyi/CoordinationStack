@@ -308,6 +308,18 @@ CoordinationStack { navigate in
 
 [`Example/`](Example) contains **Todos**, a small app that uses every feature above. Open `Example/TodoExample.xcodeproj` and run it on an iPhone simulator. Its [README](Example/README.md) points to the file behind each feature.
 
+## Agent skills
+
+[`skills/`](skills) contains [Agent Skills](https://agentskills.io) that teach coding agents such as Claude Code,
+Codex and Cursor to migrate from `NavigationStack`, to use the environment proxies, and to set up global
+destinations and component events. Install them with:
+
+```bash
+npx skills add OlehKorchytskyi/CoordinationStack
+```
+
+Or copy the folders into your project's `.claude/skills/` or `.agents/skills/`. See [skills/README.md](skills/README.md).
+
 ## Documentation
 
 Every public type is documented in the source. To browse it in Xcode, choose **Product ▸ Build Documentation**.
