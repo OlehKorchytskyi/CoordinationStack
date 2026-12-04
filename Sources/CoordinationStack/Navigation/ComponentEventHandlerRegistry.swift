@@ -73,6 +73,31 @@ struct _ComponentEventHandlerModifier<Event: ComponentEvent>: ViewModifier {
 
 
 public extension View {
+    /// Handles every ``ComponentEvent`` of the given type emitted by views inside the stack.
+    ///
+    /// A reusable view reports *what happened* with ``EmitsNavigationEvent/after(event:)``.
+    /// The screen that owns it decides *where to go*:
+    ///
+    /// ```swift
+    /// // In a reusable row
+    /// navigate.after(event: RowEvent.selected(item.id))
+    ///
+    /// // In the screen that shows the rows
+    /// .handleComponentEvent(for: RowEvent.self) { event, navigate in
+    ///     switch event {
+    ///     case .selected(let id):
+    ///         navigate.global(destination: AppDestination.item(id), style: .push)
+    ///     }
+    /// }
+    /// ```
+    ///
+    /// The handler can be attached above or inside a ``CoordinationStack``, with the same rules as
+    /// ``/CoordinationStack/SwiftUICore/View/navigateGlobalDestination(for:_:)``.
+    /// Events of a type with no handler trigger an assertion in debug builds.
+    ///
+    /// - Parameters:
+    ///   - eventType: The event type to handle.
+    ///   - eventHandler: Called with the event and a ``Navigation`` value to open global destinations.
     func handleComponentEvent<Event: ComponentEvent>(
         for eventType: Event.Type,
         _ eventHandler: @escaping @MainActor (Event, any Navigation) -> Void
