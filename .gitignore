@@ -147,3 +147,9 @@ Tuist/.build
 
 
 
+
+### Example app ###
+# Keep the example Xcode project (everything above ignores *.xcodeproj), but not per-user data
+!Example/TodoExample.xcodeproj
+!Example/TodoExample.xcodeproj/**
+Example/TodoExample.xcodeproj/**/xcuserdata/
